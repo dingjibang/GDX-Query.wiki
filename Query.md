@@ -81,9 +81,11 @@ query对象并不是只能处理一个actor，他可以同时处理多个actor�
 
     query.add(Object obj1,Object obj2,Object obj3...);
 
+同时，query内还有一个叫and()的方法，它和add()方法是完全一样的，只不过方法名字不同，这个仅仅是给那些语义强迫症患者提供的。
+
 当然，你喜欢的话，可以这么玩，虽然很蠢就是了（噗）
 
-    $.add(Object actor1).add(Object actor2).add(Object actor3,Object actor4,Object actor5).add(actor....);
+    $.add(Object actor1).and(Object actor2).add(Object actor3,Object actor4,Object actor5).add(actor....);
 
 你可以放入无数个actor参数，等等，你发现了什么？为什么传入的参数类型是“Object”类型而不是“Actor”类型？
 
@@ -91,12 +93,115 @@ query对象并不是只能处理一个actor，他可以同时处理多个actor�
 
 * Actor对象
 * Cell对象：cell是table组件里的东西，您可以直接把cell传入到query里，query会读取cell里的那个actor元素。
-* ButtonGroup对象：这个buttonGroup对象的比较少，作用是存放一组的按钮，不过query同样支持这个对象，query会把里面的所有按钮都存入自身里。
+* ButtonGroup对象：这个buttonGroup对象用的比较少，作用是存放一组的按钮，不过query同样支持这个对象，query会把里面的所有按钮都存入自身里。
 * Stage对象：没错，您还可以用$.add(stage)这种玩法，query将会把stage里的所有actor都存入自身。
-* GdxQuery对象：您还可以存入另一个query对象，query将会把另一个query内的元素取出并且存入自身。
+* GdxQuery对象：您还可以把另一个query对象作为参数，query将会把另一个query内的元素取出并且存入自身。
+* Collection对象：最后，您也可以把一个collection对象（如ArrayList、LinkedList）当成参数，query会遍历collection内的元素然后存入。
 
 所以您现在可以这么装逼了：
 
-    $.add($.add($.add($.add(new Actor()))));
+    $.add($.add($.and($.add(new Actor()))));
 
 虽然这段代码并除了恶心人以外没有任何卵用，哈哈。
+
+### onClick ###
+
+GDX-Query为你提供了一个简单的方法来创建click（单击）的响应：
+
+    query.onClick(Runnable runnable);
+    query.click();
+
+顾名思义，这个方法是创建一个单击事件，你可以传入一个runnable，当query内的元素被单击的话，会执行这个回调。同时你也可以手动调用这个回调（query.click())。
+
+### first, last, next, prev, father ###
+
+这个属于query里比较有意思的几个方法，我先举个栗子：
+
+    $.add($.image("badlogic.jpg"),$.image("badlogic.jpg")).first().setColor(Color.RED).setPosition(50, 50).next().setColor(Color.GREEN).setPosition(200, 200).getFather().appendTo(stage);
+
+怎么样，是不是代码有点长的过分？我们慢慢解读上面这坨代码
+
+首先，我们先是add了两个image：
+
+    $.add($.image("badlogic.jpg"),$.image("badlogic.jpg"))
+
+这时候，我们是一个拥有两个image元素的query对象，接下来我们调用了一个神奇的方法：
+
+    (...query).first();
+
+什么是first？顾名思义嘛，first就是取出当前query对象里第一个actor元素，返回的是一个query对象。
+
+接着我们仍然是对这个first()的query对象进行一些普通操作：
+
+    (...query).setColor(Color.RED).setPosition(50,50);
+
+最神奇的地方来了，我们紧接着又执行了一个奇怪的方法：
+
+    (...query).next();
+
+顾名思义，next方法就是取出下一个元素，可是，我们发现，刚才调用了first()方法，导致返回的那个query对象里面已经不是两个image元素了，而是只有一个image元素的query对象，那么调用next()是如何取出第二个元素的呢？
+
+这就涉及到了“父对象”的概念，我本来想叫parent来着，后来发现libgdx的actor本来就有个叫getParent方法（也是得到父类actor的方法），那好吧，我们干脆痛快的叫他爸爸（father）好了，哈哈。
+
+我们当调用first()、last()、next()、prev()这几个方法的时候，将会返回的是一个新的“子对象”query，这个query元素里会有一个actor对象，他就是父query里的某个元素，同时这个子元素query有些小特殊，他会记录自己的父元素，所以即便你在子元素里调用前面的四个方法，同样的也会继续操作父元素而不是子元素。
+
+同样，我们可以手动的调用getFather()来获取父元素（如果没有父元素，将返回一个空的（是空的，不是null）的query对象）。
+
+### find,not,equals,equalClassType ###
+query对象提供了一个简陋的find方法（当然不可能有jquery那么强大）：
+
+    query.find(Button.class);
+
+你可以传入一个Class类型的参数，query将会遍历出所有符合这个Class类型的元素，然后返回一个新的query元素。
+
+同样，query提供了一个not方法，你可以传入一个或者多个object参数（object将会根据不同类型，最终都被解析为actor，和$.add一致），将返回一个新的query，他会剔除你在not里加的那些object(s)。
+
+query重写了equals对象，他会判定query内**第一个**元素和比较的元素是否一致。
+不过，query也提供了一个叫equalClassType的方法，他和equals的区别是，前者比较对象的类型（class），后者比较对象。
+
+
+### children ###
+query的children方法可以获取当前actor内部所有的子actor，在libgdx，可以容纳子元素的actor组件有group，list，selectbox以及table，children元素都会依次把他们取出，然后返回一个新的query对象。
+
+### 空的query对象 ###
+query对象默认的情况下，永远不会返回一个null值，来来来少废话多看代码：
+
+    $.add().setColor(Color.RED).getItem();
+
+我们可以看到，我们调用了$.add()方法来创建一个query元素，然而，我们并没有在这个方法里传入任何的actor！这也就导致返回的query里不会有任何的actor元素，我们可以调用isEmpty或者length方法来试试：
+
+    System.out.println($.add().length());
+    System.out.println($.add().isEmpty());
+
+正常情况下，控制台将会输出：
+
+    0
+    true
+
+没错，因为我们没有传入actor元素，所以query肯定是空的，输出的也是0和true。
+
+但为什么我们仍然可以setColor甚至是getItem？
+
+其实这里我最开始设计的时候，打算当你调用一个空的query的任何方法时候，都会throw 一个错误，但是想了想，这样其实并没有什么卵用，反而会写起来很麻烦（噗这个才是重点），于是我设计成了当你在空的query对象时却要调用getItem时，将返回一个新的Actor元素（他就是一个完完全全被new出来的actor，什么都没有的东西）。
+
+同时，你在空query的情况下，调用其他的方法，比如setColor、setSize之类的，都不会被query执行。
+
+当然，你如果对一个空的query对象调用一些get类型的方法，比如getColor，getX，getY之类的，返回的都是一个new Actor().getColor()、new Actor().getX()，虽然不会报错，但返回的数据肯定也是毫无意义的哦。
+
+### 年度最佳装逼大法 ###
+
+ok，既然你能看到这里，也说明你也是十分无聊，那么为了表达感谢，我将传授你世界上最白痴的编程设计。
+
+现在我们有个题目，我们不允许用任何变量，必须通过query来创建一个图片进行一番设置后放入stage里，最后，我们需要获取到这个query的颜色，以及他的x坐标，分别把它们保存到一个叫“color”的Color类型对象和叫“x”的int对象里！
+
+这个问题一看，完蛋，不可能做到，为什么呢？因为我们是链式编程，在平时的一些方法里，都是返回query对象的，但在一些get类型的方法里，返回的可就不是query对象了。
+
+比如：
+
+    Color color=$.add(actor).getColor()
+
+可以看出，getColor返回的是color类型而不是query了，那么我们在他的后面加上“.”，也只能调用的是color方法而不是query。
+
+那我们怎么既要把actor的x坐标赋给变量“x”，又要把颜色赋给变量“color”呢？
+
+。。。未完待续，写不动了233
