@@ -156,6 +156,14 @@ query对象提供了一个简陋的find方法（当然不可能有jquery那么�
 
 同样，query提供了一个not方法，你可以传入一个或者多个object参数（object将会根据不同类型，最终都被解析为actor，和$.add一致），将返回一个新的query，他会剔除你在not里加的那些object(s)。
 
+    Actor actor1 = new Actor();
+    Actor actor2 = new Actor();
+    GDXQuery query = $.add(actor1,actor2);
+    (query == [actor1,actor2])
+    
+    query.not(actor1);
+    (query == [actor2])
+
 query重写了equals对象，他会判定query内**第一个**元素和比较的元素是否一致。
 不过，query也提供了一个叫equalClassType的方法，他和equals的区别是，前者比较对象的类型（class），后者比较对象。
 
