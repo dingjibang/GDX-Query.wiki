@@ -198,18 +198,16 @@ query对象默认的情况下，永远不会返回一个null值，来来来少�
 
 ### 年度最佳装逼大法 ###
 
-ok，既然你能看到这里，也说明你也是十分无聊，那么为了表达感谢，我将传授你世界上最白痴的编程设计。
+query提供了一个方法：
 
-现在我们有个题目，我们不允许用任何变量，必须通过query来创建一个图片进行一番设置后放入stage里，最后，我们需要获取到这个query的颜色，以及他的x坐标，分别把它们保存到一个叫“color”的Color类型对象和叫“x”的int对象里！
+    query.run(QueryRunnable run);
 
-这个问题一看，完蛋，不可能做到，为什么呢？因为我们是链式编程，在平时的一些方法里，都是返回query对象的，但在一些get类型的方法里，返回的可就不是query对象了。
+在这个run方法里，你可以执行一系列的事情，而QueryRunanble是一个和runnable类似的回调，不同的是，他会提供你一个query参数，这个query参数就是当前query自身。
 
-比如：
+来一个装逼用的：
 
-    Color color=$.add(actor).getColor()
+    $.add(new Actor()).setPosition(100,200).setColor(1,1,0,1).run((self)->{
+        self.setColor(0,1,1,0);
+    }).appendTo(stage);
 
-可以看出，getColor返回的是color类型而不是query了，那么我们在他的后面加上“.”，也只能调用的是color方法而不是query。
-
-那我们怎么既要把actor的x坐标赋给变量“x”，又要把颜色赋给变量“color”呢？
-
-。。。未完待续，写不动了233
+至于这个run方法到底有什么卵用嘛……这个看个人摸索咯
