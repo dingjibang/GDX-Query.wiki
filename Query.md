@@ -147,12 +147,12 @@ GDX-Query为你提供了一个简单的方法来创建click（单击）的响应
 
 同样，我们可以手动的调用getFather()来获取父元素（如果没有父元素，将返回一个空的（是空的，不是null）的query对象）。
 
-### find,not,equals,equalClassType ###
+### find,not,equals,equalClassType,rollBack ###
 query对象提供了一个简陋的find方法（当然不可能有jquery那么强大）：
 
-    query.find(Button.class);
+    query.find(Button.class,actor2);
 
-你可以传入一个Class类型的参数，query将会遍历出所有符合这个Class类型的元素，然后返回一个新的query元素。
+你可以传入一个或多个Class类型的参数，或者直接传入一个或多个actor，query将会遍历出所有符合这个Class类型的元素或直接比较actor，然后返回一个新的query元素。
 
 同样，query提供了一个not方法，你可以传入一个或者多个object参数（object将会根据不同类型，最终都被解析为actor，和$.add一致），将返回一个新的query，他会剔除你在not里加的那些object(s)。
 
@@ -167,7 +167,20 @@ query对象提供了一个简陋的find方法（当然不可能有jquery那么�
 query重写了equals对象，他会判定query内**第一个**元素和比较的元素是否一致。
 不过，query也提供了一个叫equalClassType的方法，他和equals的区别是，前者比较对象的类型（class），后者比较对象。
 
+最后，和getFather类似，当你使用find和not方法后，得到的结果集是过滤后的，那么，如果你希望返回上一次的搜索操作（也就是撤销find和not），你可以直接使用：
 
+    $.add(actor1,actor2)
+    (query == [actor1,actor2])
+    (...).find(Actor.class)
+    (query == [actor1,actor2])
+    (...).find(actor1)
+    (query == [actor1])
+    (...).setPosition(100,200).setWidth(300)
+    (query == [actor1])
+    (...).rollBack()
+    (query == [actor1,actor2])
+
+怎么样，简单易懂吧。
 ### children ###
 query的children方法可以获取当前actor内部所有的子actor，在libgdx，可以容纳子元素的actor组件有group，list，selectbox以及table，children元素都会依次把他们取出，然后返回一个新的query对象。
 
