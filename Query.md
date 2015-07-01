@@ -154,6 +154,31 @@ query对象提供了一个简陋的find方法（当然不可能有jquery那么�
 
 你可以传入一个或多个Class类型的参数，或者直接传入一个或多个actor，query将会遍历出所有符合这个Class类型的元素或直接比较actor，然后返回一个新的query元素。
 
+我们来做一个find的小案例：
+
+需求：我们有一个stage，里面存了一堆元素，现在，我们的需求是，当单击这个stage里的所有ImageButton和Label对象，就会播放一个音效声。
+
+正常的写法：
+
+    for(Actor actor:stage.getActors()){
+        if(actor instanceof ImageButton || actor instanceof Label){
+            actor.addListener(new InputListener(){
+                public boolean touchDown (InputEvent event, float x, float y, int pointer, int button) {
+                    Music.play("xxx");
+                    return true;
+                }
+            });
+        }
+    }
+
+使用gdx-query的写法：
+
+    $.add(stage).children().find(ImageButton.class,Label.class).onClick(new Runnable(){
+        public void run(){
+             Music.play("xxx");
+        }
+    });
+
 同样，query提供了一个not方法，你可以传入一个或者多个object参数（object将会根据不同类型，最终都被解析为actor，和$.add一致），将返回一个新的query，他会剔除你在not里加的那些object(s)。
 
     Actor actor1 = new Actor();
