@@ -71,7 +71,7 @@ query提供了两种方法来和stage联动，分别是：
 
 ### 多个actor？ ###
 
-query对象并不是只能处理一个actor，他可以同时处理多个actor，您可以把一堆actor放到一个query对象里，当比如调用setPosition这样的方法时候，将会把内部所有的actor都setPosition到您指定的位置！
+query对象并不是只能处理一个actor，他可以同时处理多个actor，您可以把一堆actor放到一个query对象里，当比如调用setColor这样的方法时，就会让这个query里所有的actor都设置成一样的颜色、透明度！
 
 如何存入多个actor？同样的我们使用下面的方法
 
