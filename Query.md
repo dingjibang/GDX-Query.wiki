@@ -104,11 +104,11 @@ query对象并不是只能处理一个actor，他可以同时处理多个actor�
 
 虽然这段代码并除了恶心人以外没有任何卵用，哈哈。
 
-### onClick ###
+### click ###
 
 GDX-Query为你提供了一个简单的方法来创建click（单击）的响应：
 
-    query.onClick(Runnable runnable);
+    query.click(Runnable runnable);
     query.click();
 
 顾名思义，这个方法是创建一个单击事件，你可以传入一个runnable，当query内的元素被单击的话，会执行这个回调。同时你也可以手动调用这个回调（query.click())。
